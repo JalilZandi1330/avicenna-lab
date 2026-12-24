@@ -2175,6 +2175,13 @@
 #viewPlanner .day-card { background: #ffffff !important; color: #0f172a !important; }
 #viewPlanner .card-head { background: #f8fafc !important; color: #0f172a !important; }
 </style>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
 </head>
 <body>
   <div class="header">
@@ -7996,5 +8003,7 @@ document.querySelectorAll('#viewPlanner .tab').forEach(b=>b.onclick=()=>{documen
 
 </script>
 
+  <script src="assets/backup.js"></script>
+  <script src="assets/app-shell.js"></script>
 </body>
 </html>

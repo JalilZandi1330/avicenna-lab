@@ -11,6 +11,13 @@
 - Corrected study-session statistics so a completed work interval is counted as a session.
 - Expanded the README and added automated tests for the shared engines and project integrity.
 
+## Backup and PWA update
+
+- Added a shared backup control to every page. It exports all Avicenna Lab browser-local progress keys to a versioned JSON file and restores them in merge or full-replace mode.
+- Kept compatibility with older Leitner-only backup files.
+- Added a web app manifest, app icon, offline fallback page and service worker. The main pages and shared engines are precached after the first online load; live APIs are excluded from the cache.
+- Added automated tests for backup export/import, legacy backup compatibility, manifest/page wiring and service-worker precache integrity.
+
 ## Validation
 
 - `node --test tests/*.test.js` — automated unit and integrity tests.
@@ -24,5 +31,5 @@ A full interactive browser test was not completed in the build environment becau
 
 - The chemistry balancer currently handles molecular formulae and ordinary stoichiometric equations. It does not handle ionic charges, half-reactions, hydrates written with dot notation, state labels, or every underdetermined reaction. It intentionally reports unsupported/ambiguous inputs instead of inventing an answer.
 - Electron configurations and some data for superheavy elements are approximate/theoretical where experimental values are not firmly established.
-- Study progress remains browser-local. This build does not provide user accounts, cloud synchronization or a complete cloud backup system.
+- Study progress remains browser-local unless exported manually. This build does not provide user accounts or automatic cloud synchronization.
 - External services (Telegram Web App API, PubChem, 3Dmol.js, GSAP and Google Analytics) still require network access and should be tested in the deployment environment.

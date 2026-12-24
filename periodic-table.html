@@ -275,6 +275,13 @@
       .controls { flex-direction: column; }
     }
   </style>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
 </head>
 <body>
 
@@ -485,5 +492,7 @@
     renderTable();
     selectElement(elements[0]);
   </script>
+  <script src="assets/backup.js"></script>
+  <script src="assets/app-shell.js"></script>
 </body>
 </html>

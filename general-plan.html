@@ -36,6 +36,13 @@
 @media print{.channel-actions,.copy-btn{display:none!important}.channel-box{grid-template-columns:1fr}.qr-wrap img{width:120px;height:120px}}
 
 </style>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
 </head>
 <body>
 <div class="wrap"><div class="panel">
@@ -72,4 +79,6 @@ function prog(){let p=load(),done=videoRows.filter(r=>p[r.d]).length,pc=Math.rou
 Object.values(filters).forEach(s=>s.onchange=renderVideo); document.getElementById('reset').onclick=()=>{if(confirm('همه تیک‌های مهر پاک شوند؟')){try{localStorage.removeItem(key);renderAll()}catch(e){alert('پاک‌کردن پیشرفت ممکن نشد؛ ذخیره‌سازی مرورگر در دسترس نیست.')}}}; const copyBtn=document.getElementById('copyLinkBtn'); if(copyBtn){copyBtn.onclick=async()=>{const url='https://t.me/zedonekonkour'; try{await navigator.clipboard.writeText(url); copyBtn.textContent='لینک کپی شد'; setTimeout(()=>copyBtn.textContent='کپی لینک کانال',1600);}catch(e){prompt('لینک کانال را کپی کنید:', url)}}}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');let v=b.dataset.tab==='video';document.getElementById('videoView').classList.toggle('hidden',!v);document.getElementById('selfView').classList.toggle('hidden',v);document.getElementById('videoControls').classList.toggle('hidden',!v)});renderAll();
 </script>
+  <script src="assets/backup.js"></script>
+  <script src="assets/app-shell.js"></script>
 </body></html>

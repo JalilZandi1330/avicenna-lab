@@ -8,6 +8,7 @@ A Persian, browser-based educational workspace. The current build is static HTML
 - `periodic-table.html` — standalone periodic-table tool.
 - `general-plan.html` — study-plan page.
 - `leitner-glia.html` — standalone Leitner application.
+- `offline.html` — offline fallback page.
 
 ## Run locally
 
@@ -33,13 +34,17 @@ Requires Node.js 18 or later. Run:
 node --test tests/*.test.js
 ```
 
-The project is static and stores most study progress in browser `localStorage`; clearing browser data can remove local progress. Do not treat this build as a secure account system or cloud backup.
+The project is static and stores most study progress in browser `localStorage`. Every page now has a shared **Backup & offline** control that exports Leitner progress, study-plan progress, study statistics and related settings to a versioned JSON file and restores it with either merge or full-replace mode. Legacy Leitner-only backup files remain importable. This is a manual file backup, not a secure account system or automatic cloud synchronization.
+
+## PWA and offline use
+
+`manifest.webmanifest` and `service-worker.js` make the site installable where the browser supports PWAs. After the first complete online load over HTTPS (or localhost), the four main pages, shared engines and backup controls are cached for offline use. Previously loaded CDN libraries and fonts may also be reused from the runtime cache. Live services such as PubChem and analytics are not cached and still require a network connection.
 
 ## Known limitations
 
 - Chemical balancing supports molecular formulae with parentheses/brackets and ordinary stoichiometric equations. Ionic charges, redox half-reactions, hydrate dot notation and state labels are not supported. Underdetermined reactions are rejected rather than guessed.
 - Some electron configurations and values for superheavy elements are theoretical/approximate where experimental data are unavailable.
-- There are no user accounts or cloud synchronization; study progress is stored locally in the browser.
+- There are no user accounts or automatic cloud synchronization; study progress is stored locally in the browser unless the user exports a backup file.
 
 See `CHANGELOG.md` for the maintenance changes and validation notes.
 
