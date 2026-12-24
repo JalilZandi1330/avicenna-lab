@@ -60,6 +60,7 @@
       '<div class="avicenna-backup-actions">',
       '<button type="button" class="primary" id="avicenna-export-backup">دانلود فایل پشتیبان</button>',
       '<button type="button" id="avicenna-import-backup">بازیابی از فایل پشتیبان</button>',
+      '<button type="button" id="avicenna-open-dashboard">داشبورد یادگیری</button>',
       '<button type="button" id="avicenna-install-app" hidden>نصب برنامه روی دستگاه</button>',
       '<button type="button" class="avicenna-backup-close" id="avicenna-close-backup">بستن</button>',
       '</div>',
@@ -89,6 +90,7 @@
       else dialog.setAttribute('open', '');
     });
     dialog.querySelector('#avicenna-close-backup').addEventListener('click', function () { dialog.close(); });
+    dialog.querySelector('#avicenna-open-dashboard').addEventListener('click', function () { window.location.href = 'dashboard.html'; });
 
     dialog.querySelector('#avicenna-export-backup').addEventListener('click', function () {
       try {

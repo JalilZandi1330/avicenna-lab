@@ -26,6 +26,13 @@
 - Added Playwright browser smoke tests covering the chemistry balancer, backup dialog, periodic table, study-plan persistence, Leitner entry, blocked CDNs and offline reload.
 - Added GitHub Actions CI to run unit/integrity tests and browser smoke tests on every push and pull request.
 
+## Dashboard and smart-review update
+
+- Added an SM-2-inspired spaced-repetition scheduler. Judging a Leitner card now records its box, interval, ease, repetitions, lapses, category and next due date inside the existing backed-up `lt_memory` record.
+- Added `dashboard.html`, a unified learning dashboard showing due and overdue reviews, learned and difficult cards, streak, today's study time and sessions, daily-goal progress, study-plan progress, weak categories, next review time and prioritized next steps.
+- Added the dashboard to the shared backup/offline panel, PWA shortcuts and offline precache.
+- Extended unit and browser tests to cover scheduling, dashboard calculations and seeded dashboard rendering.
+
 ## Validation
 
 - `node --test tests/*.test.js` — automated unit and integrity tests.

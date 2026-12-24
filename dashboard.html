@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>داشبورد یادگیری | آزمایشگاه ابن‌سینا</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <script src="assets/storage.js"></script>
+  <script src="assets/review-scheduler.js"></script>
+  <script src="assets/dashboard-data.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0f1a;--panel:rgba(23,30,46,.78);--line:rgba(232,169,76,.18);--text:#f1eee6;--muted:#9aa3b7;--gold:#e8a94c;--rose:#fb7185;--green:#34d399;--blue:#38bdf8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,rgba(56,189,248,.16),transparent 34rem),radial-gradient(circle at 90% 10%,rgba(251,113,133,.13),transparent 30rem),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,Arial,sans-serif;padding:24px 16px 90px}
+    .wrap{max-width:1120px;margin:auto}.hero{display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+    h1{font-size:clamp(28px,5vw,46px);margin:0 0 6px}.sub{color:var(--muted);margin:0;line-height:1.9}.date{color:var(--gold);font-weight:800}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+    .metric{font-size:38px;font-weight:900;line-height:1.1}.label{color:var(--muted);font-weight:700}.hint{color:var(--muted);font-size:13px;line-height:1.8;margin-top:8px}
+    .wide{grid-column:span 2}.bar{height:12px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));border-radius:999px;transition:width .4s}
+    h2{margin:0 0 14px;font-size:20px}.recs{display:grid;gap:12px}.rec{display:flex;justify-content:space-between;gap:16px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+    .rec h3{margin:0 0 4px;font-size:16px}.rec p{margin:0;color:var(--muted);line-height:1.8;font-size:14px}
+    a.btn{flex:0 0 auto;background:var(--gold);color:#171106;text-decoration:none;font-weight:900;border-radius:12px;padding:10px 14px}
+    .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.links a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.04);font-weight:800}
+    .weak{display:flex;gap:8px;flex-wrap:wrap}.weak span{border:1px solid rgba(251,113,133,.35);color:#fecdd3;background:rgba(251,113,133,.1);border-radius:999px;padding:7px 11px;font-weight:800}
+    .goal{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.goal input{width:90px;background:#0f172a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;text-align:center}
+    .goal button{background:var(--blue);border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:900;cursor:pointer}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.rec{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <h1>داشبورد یادگیری</h1>
+        <p class="sub">پیشرفت لایتنر، مرورهای سررسیدشده، برنامه مطالعه و هدف امروز در یک نگاه.</p>
+      </div>
+      <div class="date" id="todayLabel"></div>
+    </header>
+
+    <section class="grid" aria-label="شاخص‌های یادگیری">
+      <article class="card"><div class="metric" id="dueNow">۰</div><div class="label">کارت سررسیدشده</div><div class="hint" id="dueHint"></div></article>
+      <article class="card"><div class="metric" id="learned">۰</div><div class="label">کارت یادگرفته‌شده</div><div class="hint" id="difficultHint"></div></article>
+      <article class="card"><div class="metric" id="streak">۰</div><div class="label">روز زنجیره مطالعه</div><div class="hint">ادامه‌اش بده؛ حتی یک مرور کوتاه هم زنجیره را نگه می‌دارد.</div></article>
+      <article class="card"><div class="metric" id="todayMinutes">۰</div><div class="label">دقیقه مطالعه امروز</div><div class="hint" id="sessionsHint"></div></article>
+
+      <article class="card wide">
+        <h2>هدف مطالعه امروز</h2>
+        <div class="bar"><i id="goalBar"></i></div>
+        <div class="hint" id="goalHint"></div>
+        <form class="goal" id="goalForm">
+          <label for="goalInput">هدف روزانه (دقیقه)</label>
+          <input id="goalInput" type="number" min="5" max="600" step="5">
+          <button type="submit">ذخیره هدف</button>
+        </form>
+      </article>
+
+      <article class="card wide">
+        <h2>برنامه مطالعه</h2>
+        <div class="bar"><i id="planBar"></i></div>
+        <div class="hint" id="planHint"></div>
+        <div class="links"><a href="general-plan.html">برنامه ماهانه</a><a href="leitner-glia.html">لایتنر</a><a href="index.html">صفحه اصلی</a><a href="periodic-table.html">جدول تناوبی</a></div>
+      </article>
+
+      <article class="card wide">
+        <h2>نقاط نیازمند توجه</h2>
+        <div class="weak" id="weakCategories"></div>
+        <p class="hint" id="nextReviewHint"></p>
+      </article>
+
+      <article class="card wide">
+        <h2>قدم بعدی پیشنهادی</h2>
+        <div class="recs" id="recommendations"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var fa = function (value) { return Number(value || 0).toLocaleString('fa-IR'); };
+      var goalKey = 'avicenna_daily_goal_minutes';
+
+      function render() {
+        var summary = window.AvicennaDashboardData.summarize({
+          memory: window.AvicennaStorage.getJSON('lt_memory', {}),
+          stats: window.AvicennaStorage.getJSON('avicenna_study_stats', {}),
+          plan: window.AvicennaStorage.getJSON('zedone-mehr-v3-progress', {}),
+          goalMinutes: Number(window.AvicennaStorage.get(goalKey, '50')),
+          now: new Date()
+        });
+
+        document.getElementById('todayLabel').textContent =
+          new Date().toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('dueNow').textContent = fa(summary.review.dueNow);
+        document.getElementById('dueHint').textContent = summary.review.overdue
+          ? fa(summary.review.overdue) + ' کارت عقب‌افتاده و ' + fa(summary.review.dueToday) + ' کارت سررسید امروز داری.'
+          : 'کارت عقب‌افتاده‌ای نداری.';
+        document.getElementById('learned').textContent = fa(summary.learned);
+        document.getElementById('difficultHint').textContent = fa(summary.difficult) + ' کارت دشوار یا نیازمند تکرار است.';
+        document.getElementById('streak').textContent = fa(summary.streak);
+        document.getElementById('todayMinutes').textContent = fa(summary.todayMinutes);
+        document.getElementById('sessionsHint').textContent = fa(summary.todaySessions) + ' جلسه مطالعه کامل امروز ثبت شده است.';
+        document.getElementById('goalBar').style.width = summary.goalPercent + '%';
+        document.getElementById('goalHint').textContent =
+          fa(summary.todayMinutes) + ' از ' + fa(summary.goalMinutes) + ' دقیقه (' + fa(summary.goalPercent) + '٪)';
+        document.getElementById('goalInput').value = summary.goalMinutes;
+        document.getElementById('planBar').style.width = summary.planPercent + '%';
+        document.getElementById('planHint').textContent =
+          fa(summary.planDone) + ' روز از ' + fa(summary.planTotal) + ' روز کامل شده است (' + fa(summary.planPercent) + '٪).';
+
+        var weak = document.getElementById('weakCategories');
+        weak.innerHTML = '';
+        if (summary.weakCategories.length) {
+          summary.weakCategories.forEach(function (item) {
+            var chip = document.createElement('span');
+            chip.textContent = item.label;
+            weak.appendChild(chip);
+          });
+        } else {
+          weak.textContent = 'هنوز داده کافی برای تشخیص نقطه ضعف وجود ندارد.';
+        }
+        document.getElementById('nextReviewHint').textContent = summary.review.nextDueAt
+          ? 'مرور بعدی: ' + new Date(summary.review.nextDueAt).toLocaleString('fa-IR')
+          : 'مرور زمان‌بندی‌شده بعدی ثبت نشده است.';
+
+        var recs = document.getElementById('recommendations');
+        recs.innerHTML = '';
+        summary.recommendations.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'rec';
+          var text = document.createElement('div');
+          var title = document.createElement('h3');
+          var body = document.createElement('p');
+          var link = document.createElement('a');
+          title.textContent = item.title;
+          body.textContent = item.text;
+          link.className = 'btn';
+          link.href = item.href;
+          link.textContent = item.action;
+          text.append(title, body);
+          row.append(text, link);
+          recs.appendChild(row);
+        });
+      }
+
+      document.getElementById('goalForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var value = Math.min(600, Math.max(5, Math.floor(Number(document.getElementById('goalInput').value) || 50)));
+        window.AvicennaStorage.set(goalKey, String(value));
+        render();
+      });
+      render();
+    })();
+  </script>
+  <script src="assets/backup.js"></script>
+  <script src="assets/app-shell.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@
   <script src="assets/chemistry.js"></script>
   <script src="assets/periodic-data.js"></script>
   <script src="assets/storage.js"></script>
+  <script src="assets/review-scheduler.js"></script>
   <script src="assets/molecule-viewer-loader.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- 3Dmol is lazy-loaded by assets/molecule-viewer-loader.js -->
@@ -6443,6 +6444,7 @@
             cardDelay: parseInt(ltSafeStorageGet('lt_cardDelay')) || 2000,
             learned: {},
             wordStatus: {},
+            reviewSchedule: {},
             streak: 0,
             lastVisit: null,
             studyDeck: [],
@@ -6462,6 +6464,7 @@
             var payload = {
                 learned: state.learned,
                 wordStatus: state.wordStatus,
+                reviewSchedule: state.reviewSchedule,
                 streak: state.streak,
                 lastVisit: state.lastVisit
             };
@@ -6475,6 +6478,7 @@
                 var data = JSON.parse(raw);
                 if (data.learned) state.learned = data.learned;
                 if (data.wordStatus) state.wordStatus = data.wordStatus;
+                if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
                 if (typeof data.streak === 'number') state.streak = data.streak;
                 if (data.lastVisit) state.lastVisit = data.lastVisit;
             } catch (e) { console.warn('بازیابی حافظه ناموفق بود', e); }
@@ -7081,6 +7085,12 @@
                     state.learned[removed.id] = true;
                     burst($('#burstFront'));
                 }
+                state.reviewSchedule[removed.id] = window.AvicennaReviewScheduler.schedule(
+                    state.reviewSchedule[removed.id],
+                    action === 'learn' ? 'good' : action,
+                    new Date(),
+                    removed.cat
+                );
                 saveMemory();
                 updateAllUI();
 
@@ -7475,6 +7485,7 @@
             var payload = {
                 learned: state.learned,
                 wordStatus: state.wordStatus,
+                reviewSchedule: state.reviewSchedule,
                 streak: state.streak,
                 lastVisit: state.lastVisit,
                 exportedAt: new Date().toISOString()
@@ -7497,6 +7508,8 @@
                     var data = JSON.parse(reader.result);
                     if (data.learned) state.learned = data.learned;
                     if (data.wordStatus) state.wordStatus = data.wordStatus;
+                    if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
+                if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
                     if (typeof data.streak === 'number') state.streak = data.streak;
                     if (data.lastVisit) state.lastVisit = data.lastVisit;
                     ensureDefaults();
@@ -7554,6 +7567,7 @@
                 window.AvicennaStorage.remove('lt_memory');
                 state.learned = {};
                 state.wordStatus = {};
+                state.reviewSchedule = {};
                 state.streak = 0;
                 state.lastVisit = null;
                 ensureDefaults();

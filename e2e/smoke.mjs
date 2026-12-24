@@ -71,6 +71,20 @@ try {
   await page.locator('#avicenna-backup-button').waitFor();
   if (await page.locator('#enterBtn').isVisible()) await page.locator('#enterBtn').click();
 
+  await page.goto(base + '/dashboard.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    localStorage.setItem('lt_memory', JSON.stringify({
+      learned: { a: true }, wordStatus: { a: 'good', b: 'again' }, streak: 4,
+      reviewSchedule: { b: { dueAt: '2020-01-01T00:00:00.000Z', lapses: 1, lastGrade: 'again', category: 'verbs' } }
+    }));
+    localStorage.setItem('avicenna_study_stats', JSON.stringify({ date: new Date().toDateString(), minutes: 25, sessions: 1 }));
+    localStorage.setItem('zedone-mehr-v3-progress', JSON.stringify({ 1: true, 2: true }));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  assert.match(await page.locator('#dueHint').innerText(), /عقب‌افتاده/);
+  assert.match(await page.locator('#weakCategories').innerText(), /افعال بی‌قاعده/);
+  assert.match(await page.locator('#recommendations').innerText(), /مرورهای عقب‌افتاده/);
+
   await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload({ waitUntil: 'domcontentloaded' });

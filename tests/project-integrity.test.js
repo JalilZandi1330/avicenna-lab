@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const pages = ['index.html', 'general-plan.html', 'leitner-glia.html', 'periodic-table.html'];
+const pages = ['index.html', 'general-plan.html', 'leitner-glia.html', 'periodic-table.html', 'dashboard.html'];
 
 test('all local script assets referenced by HTML pages exist', () => {
   for (const page of pages) {
@@ -32,7 +32,7 @@ test('inline scripts in each page parse together without duplicate global declar
 
 test('dangerous dynamic JavaScript execution is absent from application code', () => {
   const files = [
-    'index.html', 'general-plan.html', 'leitner-glia.html', 'periodic-table.html',
+    'index.html', 'general-plan.html', 'leitner-glia.html', 'periodic-table.html', 'dashboard.html', 'offline.html',
     ...fs.readdirSync(path.join(root, 'assets')).filter((name) => name.endsWith('.js')).map((name) => `assets/${name}`)
   ];
   for (const file of files) {

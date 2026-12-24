@@ -9,6 +9,7 @@ A Persian, browser-based educational workspace. The current build is static HTML
 - `general-plan.html` — study-plan page.
 - `leitner-glia.html` — standalone Leitner application.
 - `offline.html` — offline fallback page.
+- `dashboard.html` — unified learning dashboard with due reviews, weak categories, study-plan progress and a daily goal.
 
 ## Run locally
 
@@ -27,6 +28,8 @@ Then open `http://localhost:8000/`. Keep the `assets/` folder beside the HTML fi
 - `assets/storage.js` provides shared guarded access to browser-local progress.
 - `assets/animation-fallback.js` keeps the interface usable if the GSAP CDN is unavailable.
 - `assets/molecule-viewer-loader.js` lazy-loads 3Dmol only when the compounds view is opened.
+- `assets/review-scheduler.js` schedules Leitner reviews with growing intervals and lapse tracking.
+- `assets/dashboard-data.js` combines Leitner, study-plan and study-statistics data for the dashboard.
 - `assets/periodic-data.js` contains data for all 118 elements and positions lanthanides/actinides in separate rows. Values/configurations for superheavy elements are theoretical/approximate where experimental data are unavailable.
 
 ## Tests

@@ -1,7 +1,7 @@
 /* Avicenna Lab — offline cache for the static learning workspace. */
 'use strict';
 
-const CACHE_VERSION = 'avicenna-lab-v2';
+const CACHE_VERSION = 'avicenna-lab-v3';
 const CORE_CACHE = CACHE_VERSION + '-core';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 const CORE_ASSETS = [
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './general-plan.html',
   './leitner-glia.html',
   './offline.html',
+  './dashboard.html',
   './manifest.webmanifest',
   './assets/icon.svg',
   './assets/backup.js',
@@ -18,6 +19,8 @@ const CORE_ASSETS = [
   './assets/storage.js',
   './assets/animation-fallback.js',
   './assets/molecule-viewer-loader.js',
+  './assets/review-scheduler.js',
+  './assets/dashboard-data.js',
   './assets/safe-math.js',
   './assets/chemistry.js',
   './assets/periodic-data.js'

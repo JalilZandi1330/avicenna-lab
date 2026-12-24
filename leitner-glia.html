@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
     <script src="assets/storage.js"></script>
+    <script src="assets/review-scheduler.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="assets/animation-fallback.js"></script>
     <style>
@@ -4416,6 +4417,7 @@
             cardDelay: parseInt(ltSafeStorageGet('lt_cardDelay')) || 2000,
             learned: {},
             wordStatus: {},
+            reviewSchedule: {},
             streak: 0,
             lastVisit: null,
             studyDeck: [],
@@ -4435,6 +4437,7 @@
             var payload = {
                 learned: state.learned,
                 wordStatus: state.wordStatus,
+                reviewSchedule: state.reviewSchedule,
                 streak: state.streak,
                 lastVisit: state.lastVisit
             };
@@ -4448,6 +4451,7 @@
                 var data = JSON.parse(raw);
                 if (data.learned) state.learned = data.learned;
                 if (data.wordStatus) state.wordStatus = data.wordStatus;
+                if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
                 if (typeof data.streak === 'number') state.streak = data.streak;
                 if (data.lastVisit) state.lastVisit = data.lastVisit;
             } catch (e) { console.warn('بازیابی حافظه ناموفق بود', e); }
@@ -5054,6 +5058,12 @@
                     state.learned[removed.id] = true;
                     burst($('#burstFront'));
                 }
+                state.reviewSchedule[removed.id] = window.AvicennaReviewScheduler.schedule(
+                    state.reviewSchedule[removed.id],
+                    action === 'learn' ? 'good' : action,
+                    new Date(),
+                    removed.cat
+                );
                 saveMemory();
                 updateAllUI();
 
@@ -5448,6 +5458,7 @@
             var payload = {
                 learned: state.learned,
                 wordStatus: state.wordStatus,
+                reviewSchedule: state.reviewSchedule,
                 streak: state.streak,
                 lastVisit: state.lastVisit,
                 exportedAt: new Date().toISOString()
@@ -5470,6 +5481,8 @@
                     var data = JSON.parse(reader.result);
                     if (data.learned) state.learned = data.learned;
                     if (data.wordStatus) state.wordStatus = data.wordStatus;
+                    if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
+                if (data.reviewSchedule && typeof data.reviewSchedule === 'object') state.reviewSchedule = data.reviewSchedule;
                     if (typeof data.streak === 'number') state.streak = data.streak;
                     if (data.lastVisit) state.lastVisit = data.lastVisit;
                     ensureDefaults();
@@ -5527,6 +5540,7 @@
                 window.AvicennaStorage.remove('lt_memory');
                 state.learned = {};
                 state.wordStatus = {};
+                state.reviewSchedule = {};
                 state.streak = 0;
                 state.lastVisit = null;
                 ensureDefaults();
