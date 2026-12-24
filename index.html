@@ -7,9 +7,10 @@
   <script src="assets/safe-math.js"></script>
   <script src="assets/chemistry.js"></script>
   <script src="assets/periodic-data.js"></script>
+  <script src="assets/storage.js"></script>
+  <script src="assets/molecule-viewer-loader.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- 3D Molecule Viewer via 3Dmol.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"></script>
+  <!-- 3Dmol is lazy-loaded by assets/molecule-viewer-loader.js -->
   <style>
     :root {
       --bg-color: #ffffff;
@@ -2508,15 +2509,20 @@
     }
 
     // --- 3D MOLECULE VIEWER (3Dmol.js) ---
-    function init3DViewer() {
+    async function init3DViewer() {
       let element = document.getElementById('container3D');
-      let config = { backgroundColor: '#09090f', antialias: true };
-      viewer3D = $3Dmol.createViewer(element, config);
-      loadMolecule('H2O');
-      setTimeout(() => {
-        viewer3D.resize();
-        viewer3D.render();
-      }, 100);
+      try {
+        const mol3d = await window.AvicennaMoleculeViewer.load();
+        let config = { backgroundColor: '#09090f', antialias: true };
+        viewer3D = mol3d.createViewer(element, config);
+        loadMolecule('H2O');
+        setTimeout(() => {
+          viewer3D.resize();
+          viewer3D.render();
+        }, 100);
+      } catch (error) {
+        element.textContent = error.message;
+      }
     }
 
     const pubchemSMILES = {
@@ -3431,6 +3437,7 @@
 
 <!-- Duplicate periodic-table implementation removed; shared data and one renderer are used. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="assets/animation-fallback.js"></script>
 
   <!-- VIEW: LEITNER GLIA -->
   <div class="view" id="viewLeitner" dir="rtl" lang="fa">
@@ -4010,18 +4017,9 @@
     <script>
         /* ================= DATA ================= */
 
-        function ltSafeStorageGet(key, fallback = null) {
-            try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
-            catch (_) { return fallback; }
-        }
-        function ltSafeStorageSet(key, value) {
-            try { localStorage.setItem(key, value); return true; }
-            catch (error) { console.warn('Leitner progress could not be saved:', error); return false; }
-        }
-        function ltSafeStorageRemove(key) {
-            try { localStorage.removeItem(key); return true; }
-            catch (error) { console.warn('Leitner data could not be removed:', error); return false; }
-        }
+        const ltSafeStorageGet = window.AvicennaStorage.get;
+        const ltSafeStorageSet = window.AvicennaStorage.set;
+        const ltSafeStorageRemove = window.AvicennaStorage.remove;
 
 
 
@@ -6467,12 +6465,12 @@
                 streak: state.streak,
                 lastVisit: state.lastVisit
             };
-            try { localStorage.setItem('lt_memory', JSON.stringify(payload)); } catch (e) {}
+            window.AvicennaStorage.setJSON('lt_memory', payload);
         }
 
         function loadMemory() {
             try {
-                var raw = localStorage.getItem('lt_memory');
+                var raw = window.AvicennaStorage.get('lt_memory');
                 if (!raw) return;
                 var data = JSON.parse(raw);
                 if (data.learned) state.learned = data.learned;
@@ -6503,7 +6501,7 @@
 
         function migrateOldBoxes() {
             try {
-                var raw = localStorage.getItem('lt_memory');
+                var raw = window.AvicennaStorage.get('lt_memory');
                 if (!raw) return;
                 var data = JSON.parse(raw);
                 if (data.boxByWord) {
@@ -6519,7 +6517,7 @@
                         }
                     }
                     delete data.boxByWord;
-                    localStorage.setItem('lt_memory', JSON.stringify(data));
+                    window.AvicennaStorage.setJSON('lt_memory', data);
                 }
             } catch (e) {}
         }
@@ -7553,7 +7551,7 @@
             document.body.appendChild(backdrop);
             backdrop.querySelector('#resetConfirmNo').onclick = function() { backdrop.remove(); };
             backdrop.querySelector('#resetConfirmYes').onclick = function() {
-                try { localStorage.removeItem('lt_memory'); } catch (e) {}
+                window.AvicennaStorage.remove('lt_memory');
                 state.learned = {};
                 state.wordStatus = {};
                 state.streak = 0;
@@ -7633,7 +7631,7 @@ const selfRows=[{"d":1,"sub":"فارسی","kind":"farsi","topic":"جلسه آم�
 const filters={farsi:document.getElementById('plan_farsi'),english:document.getElementById('plan_english'),arabic:document.getElementById('plan_arabic')};
 const key='zedone-mehr-v3-progress';
 const clsMap={فارسی:'farsi',زبان:'english',عربی:'arabic',مرور:'review',جمع‌بندی:'finish'};
-function load(){try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch(e){return {}}} function save(x){try{localStorage.setItem(key,JSON.stringify(x));return true}catch(e){console.warn('Study plan progress could not be saved:',e);alert('ذخیره‌سازی مرورگر در دسترس نیست؛ تغییرات ذخیره نشد.');return false}}
+function load(){const value=window.AvicennaStorage.getJSON(key,{});return value&&typeof value==='object'&&!Array.isArray(value)?value:{}} function save(x){try{if(!window.AvicennaStorage.setJSON(key,x))throw new Error('storage unavailable');return true}catch(e){console.warn('Study plan progress could not be saved:',e);alert('ذخیره‌سازی مرورگر در دسترس نیست؛ تغییرات ذخیره نشد.');return false}}
 function filtered(lines){return lines.filter(x=>{if(x[0]==='all')return true; if(x[0]==='mohseni'||x[0]==='jafari'){let v=filters.farsi.value;return v==='both'||v===x[0]} if(x[0]==='qoreishi'||x[0]==='qeyoumi'){let v=filters.english.value;return v==='both'||v===x[0]} if(x[0]==='fallah'||x[0]==='tajbakhsh'){let v=filters.arabic.value;return v==='both'||v===x[0]} return true})}
 function linesHtml(lines){return filtered(lines).map(x=>`<div class="line"><strong>${x[1]}:</strong> ${x[2]}</div>`).join('')}
 function badge(r){return `<span class="pill ${clsMap[r.sub]||'review'}">${r.sub}</span><span class="topic">${r.topic}</span>`}
@@ -7642,7 +7640,7 @@ function renderVideo(){let p=load(),tb=document.getElementById('plan_videoBody')
 function renderSelf(){let p=load(),tb=document.getElementById('plan_selfBody'),cards=document.getElementById('plan_selfCards');tb.innerHTML='';cards.innerHTML='';selfRows.forEach(r=>{let done=!!p[r.d];let tr=document.createElement('tr');if(done)tr.className='done';tr.innerHTML=`<td class="day"><b>${r.d}</b>${check(r.d,done)}</td><td>${badge(r)}</td><td>${r.main}</td><td>${r.extra}</td><td class="routine"><strong>${r.routine}</strong></td>`;tb.appendChild(tr);let c=document.createElement('article');c.className='day-card'+(done?' done':'');c.innerHTML=`<div class="card-head"><div><b>روز ${r.d}</b><div>${r.topic}</div></div>${badge(r)}</div><div class="card-body"><label class="mobile-check"><input type="checkbox" data-day="${r.d}" ${done?'checked':''}> انجام شد</label><div class="blk"><h4>مطالعه اصلی</h4>${r.main}</div><div class="blk"><h4>تثبیت</h4>${r.extra}</div><div class="blk"><h4>روتین</h4><strong>${r.routine}</strong></div></div>`;cards.appendChild(c)});bind()}
 function bind(){document.querySelectorAll('#viewPlanner input[data-day]').forEach(i=>i.onchange=e=>{let p=load();p[e.target.dataset.day]=e.target.checked;save(p);renderAll()})}
 function prog(){let p=load(),done=videoRows.filter(r=>p[r.d]).length,pc=Math.round(done/30*100);document.getElementById('plan_count').textContent=`${done} از ۳۰ روز انجام شده`;document.getElementById('plan_pct').textContent=`${pc}٪ پیشرفت مهر`;document.getElementById('plan_bar').style.width=pc+'%'} function renderAll(){renderVideo();renderSelf();prog()}
-Object.values(filters).forEach(s=>s.onchange=renderVideo); document.getElementById('plan_reset').onclick=()=>{if(confirm('همه تیک‌های مهر پاک شوند؟')){try{localStorage.removeItem(key);renderAll()}catch(e){alert('پاک‌کردن پیشرفت ممکن نشد؛ ذخیره‌سازی مرورگر در دسترس نیست.')}}}; const copyBtn=document.getElementById('copyLinkBtn'); if(copyBtn){copyBtn.onclick=async()=>{const url='https://t.me/zedonekonkour'; try{await navigator.clipboard.writeText(url); copyBtn.textContent='لینک کپی شد'; setTimeout(()=>copyBtn.textContent='کپی لینک کانال',1600);}catch(e){prompt('لینک کانال را کپی کنید:', url)}}}
+Object.values(filters).forEach(s=>s.onchange=renderVideo); document.getElementById('plan_reset').onclick=()=>{if(confirm('همه تیک‌های مهر پاک شوند؟')){try{if(!window.AvicennaStorage.remove(key))throw new Error('storage unavailable');renderAll()}catch(e){alert('پاک‌کردن پیشرفت ممکن نشد؛ ذخیره‌سازی مرورگر در دسترس نیست.')}}}; const copyBtn=document.getElementById('copyLinkBtn'); if(copyBtn){copyBtn.onclick=async()=>{const url='https://t.me/zedonekonkour'; try{await navigator.clipboard.writeText(url); copyBtn.textContent='لینک کپی شد'; setTimeout(()=>copyBtn.textContent='کپی لینک کانال',1600);}catch(e){prompt('لینک کانال را کپی کنید:', url)}}}
 document.querySelectorAll('#viewPlanner .tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('#viewPlanner .tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');let v=b.dataset.tab==='video';document.getElementById('plan_videoView').classList.toggle('hidden',!v);document.getElementById('plan_selfView').classList.toggle('hidden',v);document.getElementById('plan_videoControls').classList.toggle('hidden',!v)});renderAll();
 
   </script>
@@ -7840,8 +7838,7 @@ document.querySelectorAll('#viewPlanner .tab').forEach(b=>b.onclick=()=>{documen
   function readStudyStats() {
     const today = new Date().toDateString();
     let stats;
-    try { stats = JSON.parse(localStorage.getItem(STUDY_STATS_KEY) || 'null'); }
-    catch (_) { stats = null; }
+    stats = window.AvicennaStorage.getJSON(STUDY_STATS_KEY, null);
     if (!stats || typeof stats !== 'object' || Array.isArray(stats)) {
       stats = { minutes: 0, sessions: 0, date: today };
     }
@@ -7853,7 +7850,7 @@ document.querySelectorAll('#viewPlanner .tab').forEach(b=>b.onclick=()=>{documen
 
   function writeStudyStats(stats) {
     try {
-      localStorage.setItem(STUDY_STATS_KEY, JSON.stringify(stats));
+      window.AvicennaStorage.setJSON(STUDY_STATS_KEY, stats);
       return true;
     } catch (error) {
       console.warn('Avicenna Lab could not save study statistics:', error);
@@ -7886,8 +7883,7 @@ document.querySelectorAll('#viewPlanner .tab').forEach(b=>b.onclick=()=>{documen
 
   function resetStudyStats() {
     if (confirm('آمار مطالعه امروز پاک شود؟')) {
-      try { localStorage.removeItem(STUDY_STATS_KEY); }
-      catch (error) { console.warn('Could not clear study statistics:', error); }
+      window.AvicennaStorage.remove(STUDY_STATS_KEY);
       updateStatsUI();
     }
   }

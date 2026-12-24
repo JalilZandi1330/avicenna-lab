@@ -7,8 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
-    </script>
+    <script src="assets/storage.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="assets/animation-fallback.js"></script>
     <style>
         /* ============ TOKENS ============ */
          :root {
@@ -1989,18 +1990,9 @@
     <script>
         /* ================= DATA ================= */
 
-        function ltSafeStorageGet(key, fallback = null) {
-            try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
-            catch (_) { return fallback; }
-        }
-        function ltSafeStorageSet(key, value) {
-            try { localStorage.setItem(key, value); return true; }
-            catch (error) { console.warn('Leitner progress could not be saved:', error); return false; }
-        }
-        function ltSafeStorageRemove(key) {
-            try { localStorage.removeItem(key); return true; }
-            catch (error) { console.warn('Leitner data could not be removed:', error); return false; }
-        }
+        const ltSafeStorageGet = window.AvicennaStorage.get;
+        const ltSafeStorageSet = window.AvicennaStorage.set;
+        const ltSafeStorageRemove = window.AvicennaStorage.remove;
 
 
 
@@ -4446,12 +4438,12 @@
                 streak: state.streak,
                 lastVisit: state.lastVisit
             };
-            try { localStorage.setItem('lt_memory', JSON.stringify(payload)); } catch (e) {}
+            window.AvicennaStorage.setJSON('lt_memory', payload);
         }
 
         function loadMemory() {
             try {
-                var raw = localStorage.getItem('lt_memory');
+                var raw = window.AvicennaStorage.get('lt_memory');
                 if (!raw) return;
                 var data = JSON.parse(raw);
                 if (data.learned) state.learned = data.learned;
@@ -4482,7 +4474,7 @@
 
         function migrateOldBoxes() {
             try {
-                var raw = localStorage.getItem('lt_memory');
+                var raw = window.AvicennaStorage.get('lt_memory');
                 if (!raw) return;
                 var data = JSON.parse(raw);
                 if (data.boxByWord) {
@@ -4498,7 +4490,7 @@
                         }
                     }
                     delete data.boxByWord;
-                    localStorage.setItem('lt_memory', JSON.stringify(data));
+                    window.AvicennaStorage.setJSON('lt_memory', data);
                 }
             } catch (e) {}
         }
@@ -5532,7 +5524,7 @@
             document.body.appendChild(backdrop);
             backdrop.querySelector('#resetConfirmNo').onclick = function() { backdrop.remove(); };
             backdrop.querySelector('#resetConfirmYes').onclick = function() {
-                try { localStorage.removeItem('lt_memory'); } catch (e) {}
+                window.AvicennaStorage.remove('lt_memory');
                 state.learned = {};
                 state.wordStatus = {};
                 state.streak = 0;

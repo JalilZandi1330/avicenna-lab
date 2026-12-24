@@ -18,6 +18,14 @@
 - Added a web app manifest, app icon, offline fallback page and service worker. The main pages and shared engines are precached after the first online load; live APIs are excluded from the cache.
 - Added automated tests for backup export/import, legacy backup compatibility, manifest/page wiring and service-worker precache integrity.
 
+## Modularization and CI update
+
+- Extracted shared browser-storage helpers into `assets/storage.js` and migrated Leitner, study-plan and study-statistics code to use them.
+- Added a GSAP-compatible animation fallback so CDN or offline failures do not block the interface.
+- Lazy-load 3Dmol only when the compounds view is opened, with a clear offline error message.
+- Added Playwright browser smoke tests covering the chemistry balancer, backup dialog, periodic table, study-plan persistence, Leitner entry, blocked CDNs and offline reload.
+- Added GitHub Actions CI to run unit/integrity tests and browser smoke tests on every push and pull request.
+
 ## Validation
 
 - `node --test tests/*.test.js` — automated unit and integrity tests.

@@ -1,0 +1,1 @@
+{"description":"Persian browser-based educational workspace","devDependencies":{"playwright":"^1.49.0"},"engines":{"node":">=18"},"name":"avicenna-lab","private":true,"scripts":{"test":"node --test tests/*.test.js","test:browser":"node e2e/smoke.mjs"},"version":"1.1.0"}

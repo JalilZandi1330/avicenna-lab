@@ -24,6 +24,9 @@ Then open `http://localhost:8000/`. Keep the `assets/` folder beside the HTML fi
 
 - `assets/safe-math.js` parses a limited mathematical grammar without `eval()` or `new Function()`.
 - `assets/chemistry.js` parses molecular formulae and balances supported reactions using exact rational arithmetic; it refuses ambiguous or unsupported cases rather than claiming success.
+- `assets/storage.js` provides shared guarded access to browser-local progress.
+- `assets/animation-fallback.js` keeps the interface usable if the GSAP CDN is unavailable.
+- `assets/molecule-viewer-loader.js` lazy-loads 3Dmol only when the compounds view is opened.
 - `assets/periodic-data.js` contains data for all 118 elements and positions lanthanides/actinides in separate rows. Values/configurations for superheavy elements are theoretical/approximate where experimental data are unavailable.
 
 ## Tests
@@ -31,7 +34,15 @@ Then open `http://localhost:8000/`. Keep the `assets/` folder beside the HTML fi
 Requires Node.js 18 or later. Run:
 
 ```bash
-node --test tests/*.test.js
+npm test
+```
+
+Browser smoke tests use Playwright and also run in GitHub Actions:
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:browser
 ```
 
 The project is static and stores most study progress in browser `localStorage`. Every page now has a shared **Backup & offline** control that exports Leitner progress, study-plan progress, study statistics and related settings to a versioned JSON file and restores it with either merge or full-replace mode. Legacy Leitner-only backup files remain importable. This is a manual file backup, not a secure account system or automatic cloud synchronization.
