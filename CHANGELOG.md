@@ -1,0 +1,28 @@
+# Changelog — Avicenna Lab maintenance build
+
+## Improvements
+
+- Replaced dynamic JavaScript evaluation in the graphing calculator with a restricted mathematical expression parser. It supports the existing `x`, `xx`, arithmetic, powers, implicit multiplication, roots, absolute values, constants and common one-argument functions.
+- Replaced the three-example chemistry placeholder with a stoichiometric equation balancer using exact rational arithmetic and an independent atom-conservation verification. Unsupported or ambiguous equations now return an error instead of being reported as balanced.
+- Consolidated periodic-table data into `assets/periodic-data.js` and added records for all 118 elements. Lanthanides and actinides are displayed in dedicated rows in both table views.
+- Removed duplicate periodic-table and Leitner code from the main page.
+- Improved handling of failed PubChem requests: the molecule viewer no longer silently displays a water model for an unrelated query.
+- Added guards around local browser storage for study statistics, study plans and Leitner preferences.
+- Corrected study-session statistics so a completed work interval is counted as a session.
+- Expanded the README and added automated tests for the shared engines and project integrity.
+
+## Validation
+
+- `node --test tests/*.test.js` — automated unit and integrity tests.
+- `node --check` — JavaScript syntax checks for shared scripts and test files.
+- Inline JavaScript blocks in all four HTML pages were compiled together to detect syntax errors and duplicate global lexical declarations.
+- Representative chemistry reactions were checked, including combustion, nested groups, redox-style molecular equations and precipitation reactions.
+
+A full interactive browser test was not completed in the build environment because Chromium navigation was blocked by the environment (`ERR_BLOCKED_BY_ADMINISTRATOR`). The project should still be smoke-tested in a normal browser before public deployment.
+
+## Known limitations
+
+- The chemistry balancer currently handles molecular formulae and ordinary stoichiometric equations. It does not handle ionic charges, half-reactions, hydrates written with dot notation, state labels, or every underdetermined reaction. It intentionally reports unsupported/ambiguous inputs instead of inventing an answer.
+- Electron configurations and some data for superheavy elements are approximate/theoretical where experimental values are not firmly established.
+- Study progress remains browser-local. This build does not provide user accounts, cloud synchronization or a complete cloud backup system.
+- External services (Telegram Web App API, PubChem, 3Dmol.js, GSAP and Google Analytics) still require network access and should be tested in the deployment environment.

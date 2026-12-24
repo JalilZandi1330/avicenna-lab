@@ -1982,6 +1982,21 @@
     <script>
         /* ================= DATA ================= */
 
+        function ltSafeStorageGet(key, fallback = null) {
+            try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
+            catch (_) { return fallback; }
+        }
+        function ltSafeStorageSet(key, value) {
+            try { localStorage.setItem(key, value); return true; }
+            catch (error) { console.warn('Leitner progress could not be saved:', error); return false; }
+        }
+        function ltSafeStorageRemove(key) {
+            try { localStorage.removeItem(key); return true; }
+            catch (error) { console.warn('Leitner data could not be removed:', error); return false; }
+        }
+
+
+
         // ---- لغات انگلیسی (همان‌های قبلی) ----
         var l1Words = [
             { word: "sign", meaning: "نشانه، علامت؛ تابلو" },
@@ -4396,10 +4411,10 @@
 
         // ================= STATE =================
         var state = {
-            theme: localStorage.getItem('lt_theme') || 'dark',
-            sound: localStorage.getItem('lt_sound') === '1',
-            speed: parseFloat(localStorage.getItem('lt_speed') || '1'),
-            cardDelay: parseInt(localStorage.getItem('lt_cardDelay')) || 2000,
+            theme: ltSafeStorageGet('lt_theme') || 'dark',
+            sound: ltSafeStorageGet('lt_sound') === '1',
+            speed: parseFloat(ltSafeStorageGet('lt_speed') || '1'),
+            cardDelay: parseInt(ltSafeStorageGet('lt_cardDelay')) || 2000,
             learned: {},
             wordStatus: {},
             streak: 0,
@@ -4491,7 +4506,7 @@
         }
         $('#themeToggle').addEventListener('click', function() {
             state.theme = state.theme === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('lt_theme', state.theme);
+            ltSafeStorageSet('lt_theme', state.theme);
             applyTheme();
         });
         $('#switchTheme').addEventListener('click', function() { $('#themeToggle').click(); });
@@ -4603,7 +4618,7 @@
 
         $('#switchSound').addEventListener('click', function() {
             state.sound = !state.sound;
-            localStorage.setItem('lt_sound', state.sound ? '1' : '0');
+            ltSafeStorageSet('lt_sound', state.sound ? '1' : '0');
             this.classList.toggle('on', state.sound);
         });
         $('#switchFocus').addEventListener('click', function() {
@@ -4612,13 +4627,13 @@
         });
         $('#rangeSpeed').addEventListener('input', function() {
             state.speed = parseFloat(this.value);
-            localStorage.setItem('lt_speed', state.speed);
+            ltSafeStorageSet('lt_speed', state.speed);
             document.documentElement.style.setProperty('--speed', state.speed);
         });
         var cardDelayRange = $('#cardDelayRange');
         cardDelayRange.addEventListener('input', function() {
             state.cardDelay = parseInt(this.value);
-            localStorage.setItem('lt_cardDelay', state.cardDelay);
+            ltSafeStorageSet('lt_cardDelay', state.cardDelay);
             var mainSlider = $('#delaySlider');
             if (mainSlider) mainSlider.value = state.cardDelay;
             updateDelayDisplay(state.cardDelay);
@@ -4634,7 +4649,7 @@
         delaySlider.addEventListener('input', function() {
             var val = parseInt(this.value);
             state.cardDelay = val;
-            localStorage.setItem('lt_cardDelay', val);
+            ltSafeStorageSet('lt_cardDelay', val);
             cardDelayRange.value = val;
             updateDelayDisplay(val);
         });
